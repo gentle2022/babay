@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isStaff() {
+      return signedIn() &&
+        ((request.auth.token.keys().hasAny(["admin"]) &&
+          request.auth.token.admin == true) ||
+         (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true));
+    }
+
+    function defaultRoomRate(roomType) {
+      return roomType == "Standard" ? 35000 :
+        roomType == "Super Standard" ? 45000 :
+        roomType == "Superior" ? 50000 :
+        roomType == "Deluxe" ? 55000 :
+        roomType == "Super Deluxe" ? 60000 :
+        roomType == "Superior Deluxe" ? 70000 :
+        roomType == "Tavern Mini Suite" ? 80000 :
+        roomType == "Tavern Super Suite" ? 120000 :
+        roomType == "Tavern 2 Bed Suite" ? 150000 : 0;
+    }
+
+    function isCustomerBooking() {
+      let roomType = request.resource.data.roomType;
+      let ratePath = /databases/$(database)/documents/roomRates/$(roomType);
+      let rate = exists(ratePath) ? get(ratePath).data.rate : defaultRoomRate(roomType);
+      return signedIn() &&
+        request.resource.data.customerId == request.auth.uid &&
+        request.resource.data.customerEmail == request.auth.token.email &&
+        request.resource.data.bookingStatus == "Pending confirmation" &&
+        request.resource.data.paymentStatus == "Unpaid" &&
+        request.resource.data.paymentMethod == "Awaiting confirmation" &&
+        request.resource.data.amountPaid == 0 &&
+        request.resource.data.roomNumber == null &&
+        request.resource.data.roomType in [
+          "Standard",
+          "Super Standard",
+          "Superior",
+          "Deluxe",
+          "Super Deluxe",
+          "Superior Deluxe",
+          "Tavern Mini Suite",
+          "Tavern Super Suite",
+          "Tavern 2 Bed Suite"
+        ] &&
+        request.resource.data.durationValue >= 1 &&
+        request.resource.data.durationUnit == "Days" &&
+        rate > 0 &&
+        request.resource.data.amount == rate * request.resource.data.durationValue &&
+        request.resource.data.dateKey == request.resource.data.checkIn;
+    }
+
+    match /customers/{customerId} {
+      allow read: if isStaff() || (signedIn() && request.auth.uid == customerId);
+      allow create, update: if isStaff() ||
+        (signedIn() &&
+         request.auth.uid == customerId &&
+         request.resource.data.uid == request.auth.uid);
+      allow delete: if isStaff();
+    }
+
+    match /admins/{adminId} {
+      allow get: if signedIn() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if isStaff() ||
+        (signedIn() && resource.data.customerId == request.auth.uid);
+      allow create: if isStaff() || isCustomerBooking();
+      allow update, delete: if isStaff();
+    }
+
+    match /roomRates/{roomType} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    match /payments/{paymentId} {
+      allow read, write: if isStaff();
+    }
+
+    match /rooms/{roomId} {
+      allow read, write: if isStaff();
+    }
+
+    match /restaurantOrders/{orderId} {
+      allow read, write: if isStaff();
+    }
+  }
+}

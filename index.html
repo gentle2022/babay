@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="The Commany Babay Tavern and Suites, located at 32 Shell Location Road, Mgbuoba, Port Harcourt, Rivers State."
+  />
+  <meta name="theme-color" content="#17251F" />
+  <title>The Commany Babay Tavern and Suites | Mgbuoba, Port Harcourt</title>
+
+  <!-- Google Fonts: Playfair Display & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+    
+  <!-- Font Awesome Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- 1. HEADER / NAVIGATION -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="The Commany Babay Tavern and Suites Home">
+        <span class="brand-mark" aria-hidden="true">
+          <i class="fa-solid fa-crown"></i>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">The Commany Babay</span>
+          <span class="brand-tagline">Tavern &amp; Suites</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary Navigation">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#about" class="nav-link">About Us</a></li>
+          <li><a href="#rooms" class="nav-link">Rooms &amp; Suites</a></li>
+          <li><a href="#lodge-club" class="nav-link">Lodge Club</a></li>
+          <li><a href="#restaurant" class="nav-link">Restaurant</a></li>
+          <li><a href="#facilities" class="nav-link">Facilities</a></li>
+          <li><a href="#gallery" class="nav-link">Gallery</a></li>
+          <li><a href="#contact" class="nav-link">Contact Us</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline-light btn-sm" id="customer-account-btn">
+          <i class="fa-regular fa-user"></i> <span id="customer-account-label">Sign In</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-gold btn-sm open-booking-btn"
+          data-booking-item="General Stay Inquiry"
+        >
+          Book Now
+        </button>
+        <button
+          type="button"
+          class="hamburger"
+          id="hamburger-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="customer-dashboard" class="customer-dashboard-page hidden" aria-labelledby="customer-dashboard-title">
+      <div class="container customer-dashboard-container">
+        <div class="customer-dashboard-toolbar">
+          <div class="customer-dashboard-portal">
+            <span class="customer-dashboard-portal-mark" aria-hidden="true"><i class="fa-solid fa-hotel"></i></span>
+            <span class="customer-dashboard-portal-copy">
+              <strong>Guest Portal</strong>
+              <span>Manage your reservations</span>
+            </span>
+          </div>
+          <div class="customer-dashboard-account">
+            <div class="customer-dashboard-identity">
+              <span class="customer-dashboard-avatar" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
+              <span class="customer-dashboard-identity-copy">
+                <span>Signed in as</span>
+                <strong id="customer-dashboard-email"></strong>
+              </span>
+            </div>
+            <button type="button" class="btn btn-outline-dark btn-sm customer-signout-btn" id="customer-signout-btn">
+              <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign Out
+            </button>
+          </div>
+        </div>
+
+        <div class="customer-dashboard-head">
+          <div>
+            <p class="eyebrow">Your account</p>
+            <h1 id="customer-dashboard-title">My Dashboard</h1>
+            <p class="form-note" id="customer-welcome"></p>
+          </div>
+          <div class="customer-dashboard-actions">
+            <button type="button" class="btn btn-gold" id="customer-book-room-btn">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i> Reserve a Room
+            </button>
+            <button type="button" class="btn btn-outline-dark" id="customer-dashboard-back">
+              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Website
+            </button>
+          </div>
+        </div>
+
+        <div class="customer-dashboard-stats" aria-label="Reservation summary">
+          <article class="customer-stat-card">
+            <span class="customer-stat-copy"><span>My Orders</span><strong id="customer-order-count">0</strong></span>
+            <span class="customer-stat-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+          </article>
+          <article class="customer-stat-card">
+            <span class="customer-stat-copy"><span>Awaiting Confirmation</span><strong id="customer-pending-count">0</strong></span>
+            <span class="customer-stat-icon customer-stat-icon-pending" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+          </article>
+          <article class="customer-stat-card">
+            <span class="customer-stat-copy"><span>Confirmed</span><strong id="customer-confirmed-count">0</strong></span>
+            <span class="customer-stat-icon customer-stat-icon-confirmed" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+          </article>
+        </div>
+
+        <section class="customer-dashboard-panel" aria-labelledby="customer-orders-title">
+          <div class="customer-orders-heading">
+            <div>
+              <p class="eyebrow">Bookings &amp; reservations</p>
+              <h2 id="customer-orders-title">My Orders</h2>
+              <p class="customer-orders-subtitle">Review your booking details and confirmation status.</p>
+            </div>
+            <button type="button" class="btn btn-outline-dark btn-sm" id="customer-refresh-orders-btn">
+              <i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh Orders
+            </button>
+          </div>
+          <div id="customer-orders" class="customer-orders">
+            <p class="form-note">Your room reservations will appear here.</p>
+          </div>
+          <div class="form-feedback" id="customer-dashboard-feedback" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 2. HERO SECTION -->
+    <section class="hero" id="home" aria-label="Hero">
+      <div class="hero-media" aria-hidden="true">
+        <img
+          src="https://res.cloudinary.com/lx1inmam/image/upload/v1797801894/842ac094-372e-4c5a-a608-a44a061405ba.png"
+          alt=""
+        />
+      </div>
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <div class="container hero-content reveal">
+        <p class="eyebrow">Five-Star Sanctuary &amp; Private Lodge</p>
+        <h1 class="hero-title">Experience Luxury, Comfort &amp; Hospitality</h1>
+        <p class="hero-subtitle">
+          Welcome to The Commany Babay Tavern and Suites—where timeless architectural elegance,
+          attentive service, and serene surroundings come together for unforgettable stays.
+        </p>
+        <div class="hero-actions">
+          <a href="#rooms" class="btn btn-outline-light">Explore Our Rooms</a>
+          <button
+            type="button"
+            class="btn btn-gold open-booking-btn"
+            data-booking-item="Hero Stay Reservation"
+          >
+            Book Your Stay
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ABOUT THE HOTEL -->
+    <section class="section section-cream" id="about">
+      <div class="container about-grid">
+        <div class="about-media reveal">
+          <div class="about-img-main">
+            <img
+              src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/0946a18a-1d2f-4115-bfde-209613c3b283.jpg"
+              alt="Sunlit luxury hotel courtyard and lounge"
+              loading="lazy"
+            />
+          </div>
+          <div class="about-img-secondary">
+            <img
+              src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/5f064e58-5092-4855-9dff-ef3b2d13e41d.jpg"
+              alt="Evening facade of Commany Babay Tavern"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
+        <div class="about-content reveal">
+          <p class="eyebrow">About Commany Babay Tavern</p>
+          <h2 class="section-title">A Heritage of Quiet Distinction</h2>
+          <p class="lead">
+            Set amidst landscaped gardens, The Commany Babay Tavern and Suites is crafted for
+            discerning travelers, executives, and families seeking unhurried refinement.
+          </p>
+          <p>
+            <strong>History &amp; Background:</strong> Founded in 1998 as a private estate
+            retreat, the property has evolved into a landmark destination blending classic
+            craftsmanship with contemporary comfort.
+          </p>
+
+          <div class="mv-cards">
+            <article class="mv-card">
+              <h3><i class="fa-solid fa-compass"></i> Our Mission</h3>
+              <p>
+                Deliver intuitive, warm hospitality and thoughtfully appointed spaces that
+                elevate every moment of our guests’ journey.
+              </p>
+            </article>
+            <article class="mv-card">
+              <h3><i class="fa-solid fa-eye"></i> Our Vision</h3>
+              <p>
+                Remain the region’s benchmark for sustainable luxury, culinary artistry, and
+                enduring guest loyalty.
+              </p>
+            </article>
+          </div>
+
+          <ul class="check-list">
+            <li><i class="fa-solid fa-check"></i> Private estate grounds with 24/7 security</li>
+            <li><i class="fa-solid fa-check"></i> Bespoke concierge &amp; chauffeur arrangements</li>
+            <li><i class="fa-solid fa-check"></i> Award-winning dining and Lodge Club access</li>
+          </ul>
+
+          <button
+            type="button"
+            class="btn btn-dark"
+            id="about-learn-more-btn"
+          >
+            Learn More
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ROOMS & SUITES -->
+    <section class="section section-white" id="rooms">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <p class="eyebrow">Accommodations</p>
+          <h2 class="section-title">Rooms &amp; Suites</h2>
+          <p class="section-subtitle">
+            Each residence pairs plush bedding, warm timber accents, and panoramic views.
+            Submit a reservation request and our team will confirm availability.
+          </p>
+        </div>
+
+        <div class="rooms-grid">
+          <!-- Standard Room -->
+          <article class="room-card reveal" data-room="Standard Room">
+            <div class="room-media">
+              <img
+                src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/5b819d0d-5f23-4470-9f8f-b4c70cd4216e.jpg"
+                alt="Standard Room with king bed and warm lighting"
+                loading="lazy"
+              />
+              <span class="room-price">
+                <span class="editable-price">₦35,000</span> / night
+              </span>
+            </div>
+            <div class="room-body">
+              <h3>Standard Room</h3>
+              <p class="room-desc">
+                A serene, well-proportioned retreat ideal for solo travelers and short stays.
+              </p>
+              <ul class="room-amenities">
+                <li>32 m²</li>
+                <li>Queen Bed</li>
+                <li>Free Wi-Fi</li>
+                <li>Rain Shower</li>
+              </ul>
+              <div class="room-actions">
+                <button
+                  type="button"
+                  class="btn btn-outline-dark btn-sm view-room-btn"
+                  data-room-key="standard"
+                >
+                  View Details
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-gold btn-sm open-booking-btn"
+                  data-booking-item="Standard Room"
+                >
+                  Book This Room
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Deluxe Room -->
+          <article class="room-card reveal" data-room="Deluxe Room">
+            <div class="room-media">
+              <img
+                src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838550/e07d334f-6e64-421b-b13a-36dc8b3b5988.jpg"
+                alt="Deluxe Room with sitting area and balcony view"
+                loading="lazy"
+              />
+              <span class="room-price">
+                <span class="editable-price">₦55,000</span> / night
+              </span>
+            </div>
+            <div class="room-body">
+              <h3>Deluxe Room</h3>
+              <p class="room-desc">
+                Expanded living space featuring a private balcony, reading nook, and espresso bar.
+              </p>
+              <ul class="room-amenities">
+                <li>45 m²</li>
+                <li>King Bed</li>
+                <li>Garden Balcony</li>
+                <li>Espresso Bar</li>
+              </ul>
+              <div class="room-actions">
+                <button
+                  type="button"
+                  class="btn btn-outline-dark btn-sm view-room-btn"
+                  data-room-key="deluxe"
+                >
+                  View Details
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-gold btn-sm open-booking-btn"
+                  data-booking-item="Deluxe Room"
+                >
+                  Book This Room
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Executive Suite -->
+          <article class="room-card reveal" data-room="Executive Suite">
+            <div class="room-media">
+              <img
+                src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838550/f85d65f9-966d-4551-9647-31e5c5fd23bb.jpg"
+                alt="Executive Suite with separate lounge and work desk"
+                loading="lazy"
+              />
+              <span class="room-price">
+                <span class="editable-price">₦120,000</span> / night
+              </span>
+            </div>
+            <div class="room-body">
+              <h3>Executive Suite</h3>
+              <p class="room-desc">
+                Tailored for diplomats and executives with a separate parlor, desk, and club perks.
+              </p>
+              <ul class="room-amenities">
+                <li>72 m²</li>
+                <li>Separate Lounge</li>
+                <li>Lodge Access</li>
+                <li>Soaking Tub</li>
+              </ul>
+              <div class="room-actions">
+                <button
+                  type="button"
+                  class="btn btn-outline-dark btn-sm view-room-btn"
+                  data-room-key="executive"
+                >
+                  View Details
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-gold btn-sm open-booking-btn"
+                  data-booking-item="Executive Suite"
+                >
+                  Book This Room
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Presidential Suite -->
+          <article class="room-card reveal" data-room="Presidential Suite">
+            <div class="room-media">
+              <img
+                src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838550/e26efb52-22a4-4100-bd3a-d1f280c53a8e.jpg"
+                alt="Presidential Suite with panoramic living room and dining table"
+                loading="lazy"
+              />
+              <span class="room-price">
+                <span class="editable-price">₦150,000</span> / night
+              </span>
+            </div>
+            <div class="room-body">
+              <h3>Presidential Suite</h3>
+              <p class="room-desc">
+                Our flagship residence offering dining for eight, terrace views, and butler service.
+              </p>
+              <ul class="room-amenities">
+                <li>145 m²</li>
+                <li>Private Butler</li>
+                <li>Dining Salon</li>
+                <li>VIP Transfers</li>
+              </ul>
+              <div class="room-actions">
+                <button
+                  type="button"
+                  class="btn btn-outline-dark btn-sm view-room-btn"
+                  data-room-key="presidential"
+                >
+                  View Details
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-gold btn-sm open-booking-btn"
+                  data-booking-item="Presidential Suite"
+                >
+                  Book This Room
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. LODGE CLUB -->
+    <section class="section section-forest" id="lodge-club">
+      <div class="container lodge-grid">
+        <div class="lodge-content reveal">
+          <p class="eyebrow eyebrow-gold">Members &amp; Suite Guests</p>
+          <h2 class="section-title text-white">The Lodge Club</h2>
+          <p class="lodge-lead">
+            An intimate sanctuary reserved for club members and suite guests—combining
+            quiet relaxation, curated evenings, and priority hospitality.
+          </p>
+
+          <div class="lodge-features">
+            <div class="lodge-item">
+              <i class="fa-solid fa-couch"></i>
+              <div>
+                <h3>Lounge &amp; Relaxation</h3>
+                <p>Fireplace library, cigar-free conservatory, and tranquil courtyard seating.</p>
+              </div>
+            </div>
+            <div class="lodge-item">
+              <i class="fa-solid fa-martini-glass-citrus"></i>
+              <div>
+                <h3>Entertainment &amp; VIP Experience</h3>
+                <p>Acoustic nights, sommelier tastings, and dedicated concierge desk.</p>
+              </div>
+            </div>
+            <div class="lodge-item">
+              <i class="fa-solid fa-users"></i>
+              <div>
+                <h3>Social Activities &amp; Membership</h3>
+                <p>Quarterly mixers, private screenings, and annual/seasonal tiers (editable).</p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-gold open-booking-btn"
+            data-booking-item="Lodge Club Membership Inquiry"
+          >
+            Explore Lodge Club
+          </button>
+        </div>
+
+        <div class="lodge-gallery reveal">
+          <img
+            class="lodge-photo-main"
+            src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/5f064e58-5092-4855-9dff-ef3b2d13e41d.jpg"
+            alt="Lodge Club evening lounge interior"
+            loading="lazy"
+          />
+          <img
+            class="lodge-photo-sub"
+            src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/54fea031-0006-48bb-be13-5c5aeb67a5b2.jpg"
+            alt="Craft cocktails served at the Lodge Club bar"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. RESTAURANT & DINING -->
+    <section class="section section-cream" id="restaurant">
+      <div class="container dining-grid">
+        <div class="dining-media reveal">
+          <img
+            class="dining-img-lg"
+            src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/0946a18a-1d2f-4115-bfde-209613c3b283.jpg"
+            alt="Fine dining restaurant interior with warm candlelight"
+            loading="lazy"
+          />
+          <img
+            class="dining-img-sm"
+            src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838550/e880abf4-c4a7-4f51-b591-2311a42c97b0.jpg"
+            alt="Chef plated signature entree with garnishes"
+            loading="lazy"
+          />
+        </div>
+
+        <div class="dining-content reveal">
+          <p class="eyebrow">Culinary Atelier</p>
+          <h2 class="section-title">Restaurant &amp; Dining</h2>
+          <p>
+            Our signature restaurant celebrates seasonal ingredients, wood-fired classics,
+            and cellar-paired tasting menus crafted for both hotel guests and visiting diners.
+          </p>
+
+          <div class="dining-experiences">
+            <div class="exp-pill"><strong>All-Day Terrace</strong> — Breakfast &amp; brunch</div>
+            <div class="exp-pill"><strong>Chef’s Tasting Table</strong> — 5-course pairings</div>
+            <div class="exp-pill"><strong>Private Salon</strong> — Celebrations &amp; banquets</div>
+          </div>
+
+          <div class="hours-box">
+            <h3><i class="fa-regular fa-clock"></i> Opening Hours (Editable)</h3>
+            <p>
+              <strong>Breakfast:</strong> 06:30 – 10:30 &nbsp;|&nbsp;
+              <strong>Lunch:</strong> 12:00 – 15:30 &nbsp;|&nbsp;
+              <strong>Dinner:</strong> 18:00 – 23:00
+            </p>
+          </div>
+
+          <div class="dining-actions">
+            <button type="button" class="btn btn-dark" id="view-menu-btn">
+              View Menu
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-dark open-booking-btn"
+              data-booking-item="Restaurant Table Reservation"
+            >
+              Reserve a Table
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. HOTEL FACILITIES -->
+    <section class="section section-white" id="facilities">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <p class="eyebrow">Amenities &amp; Services</p>
+          <h2 class="section-title">Hotel Facilities</h2>
+          <p class="section-subtitle">
+            Thoughtfully maintained spaces and round-the-clock services designed for effortless stays.
+          </p>
+        </div>
+
+        <div class="facilities-grid">
+          <div class="facility-card reveal">
+            <i class="fa-solid fa-water-ladder" aria-hidden="true"></i>
+            <h3>Swimming Pool</h3>
+            <p>Heated outdoor lap and leisure pool with cabanas.</p>
+          </div>
+          <div class="facility-card reveal">
+            <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+            <h3>Free Wi-Fi</h3>
+            <p>High-speed fiber connectivity across rooms and lounges.</p>
+          </div>
+          <div class="facility-card reveal">
+            <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
+            <h3>Fitness Centre</h3>
+            <p>Modern cardio, strength equipment, and wellness studio.</p>
+          </div>
+          <div class="facility-card reveal">
+            <i class="fa-solid fa-square-parking" aria-hidden="true"></i>
+            <h3>Secure Parking</h3>
+            <p>Gated on-site parking with 24-hour valet option.</p>
+          </div>
+          <div class="facility-card reveal">
+            <i class="fa-solid fa-people-roof" aria-hidden="true"></i>
+            <h3>Conference &amp; Events</h3>
+            <p>Executive boardrooms and banquet halls with AV support.</p>
+          </div>
+          <div class="facility-card reveal">
+            <i class="fa-solid fa-concierge-bell" aria-hidden="true"></i>
+            <h3>24-Hour Reception</h3>
+            <p>Round-the-clock check-in, concierge, and guest care.</p>
+          </div>
+          <div class="facility-card reveal">
+            <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+            <h3>Room Service</h3>
+            <p>In-room dining featuring breakfast, mains, and night bites.</p>
+          </div>
+          <div class="facility-card reveal">
+            <i class="fa-solid fa-shirt" aria-hidden="true"></i>
+            <h3>Laundry Services</h3>
+            <p>Same-day pressing, dry cleaning, and garment care.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. GALLERY -->
+    <section class="section section-cream" id="gallery">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <p class="eyebrow">Visual Tour</p>
+          <h2 class="section-title">Gallery</h2>
+          <p class="section-subtitle">
+            Click any photograph to open the full-screen lightbox preview.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <button
+            type="button"
+            class="gallery-item gallery-wide reveal"
+            data-src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/54fea031-0006-48bb-be13-5c5aeb67a5b2_1.jpg"
+            data-caption="Hotel Exterior — Illuminated facade and garden entrance"
+          >
+            <img
+              src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/2156d489-6e80-4646-80ac-fb251ea16602.jpg"
+              alt="Hotel exterior"
+              loading="lazy"
+            />
+            <span class="gallery-label">Hotel Exterior</span>
+          </button>
+
+          <button
+            type="button"
+            class="gallery-item reveal"
+            data-src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/0946a18a-1d2f-4115-bfde-209613c3b283.jpg"
+            data-caption="Reception — Marble lobby and concierge desk"
+          >
+            <img
+              src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/3126c930-9dd7-459f-9c0c-a62d3879a97c.jpg"
+              alt="Hotel reception lobby"
+              loading="lazy"
+            />
+            <span class="gallery-label">Reception</span>
+          </button>
+
+          <button
+            type="button"
+            class="gallery-item reveal"
+            data-src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838550/e07d334f-6e64-421b-b13a-36dc8b3b5988.jpg"
+            data-caption="Bedrooms — Deluxe suite with natural light"
+          >
+            <img
+              src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838550/e26efb52-22a4-4100-bd3a-d1f280c53a8e.jpg"
+              alt="Luxury hotel bedroom"
+              loading="lazy"
+            />
+            <span class="gallery-label">Bedrooms</span>
+          </button>
+
+          <button
+            type="button"
+            class="gallery-item reveal"
+            data-src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838550/e07d334f-6e64-421b-b13a-36dc8b3b5988.jpg"
+            data-caption="Restaurant — Signature dining room"
+          >
+            <img
+              src="https://res.cloudinary.com/lx1inmam/image/upload/v1797838549/54fea031-0006-48bb-be13-5c5aeb67a5b2.jpg"
+              alt="Hotel restaurant dining room"
+              loading="lazy"
+            />
+            <span class="gallery-label">Restaurant</span>
+          </button>
+
+        
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. WHY CHOOSE US -->
+    <section class="section section-white" id="why-us">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <p class="eyebrow">The Commany Babay Standard</p>
+          <h2 class="section-title">Why Choose Us</h2>
+        </div>
+
+        <div class="why-grid">
+          <div class="why-card reveal">
+            <span class="why-num">01</span>
+            <h3>Excellent Hospitality</h3>
+            <p>Anticipatory, genuine service tailored to your schedule and preferences.</p>
+          </div>
+          <div class="why-card reveal">
+            <span class="why-num">02</span>
+            <h3>Comfortable Accommodation</h3>
+            <p>Acoustic calm, organic linens, and spacious layouts across every tier.</p>
+          </div>
+          <div class="why-card reveal">
+            <span class="why-num">03</span>
+            <h3>Premium Facilities</h3>
+            <p>Resort pool, fitness studio, event salons, and curated dining venues.</p>
+          </div>
+          <div class="why-card reveal">
+            <span class="why-num">04</span>
+            <h3>Professional Staff</h3>
+            <p>Experienced hospitality specialists trained in discreet five-star care.</p>
+          </div>
+          <div class="why-card reveal">
+            <span class="why-num">05</span>
+            <h3>Security &amp; Convenience</h3>
+            <p>Controlled access, CCTV monitoring, seamless check-in, and valet parking.</p>
+          </div>
+          <div class="why-card reveal">
+            <span class="why-num">06</span>
+            <h3>Memorable Experiences</h3>
+            <p>From Lodge Club evenings to milestone celebrations, every stay lingers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. TESTIMONIALS -->
+    <section class="section section-forest" id="testimonials">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <p class="eyebrow eyebrow-gold">Guest Reflections</p>
+          <h2 class="section-title text-white">Testimonials</h2>
+          <p class="section-subtitle text-muted-light">
+            Placeholder guest reviews shown until verified property reviews are connected.
+          </p>
+        </div>
+
+        <div class="slider-shell" id="testimonial-slider" aria-roledescription="carousel">
+          <div class="slider-track" id="slider-track">
+            <article class="testimonial-card">
+              <div class="stars" aria-label="5 out of 5 stars">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <p class="testimonial-quote">
+                “From arrival at the gates to morning espresso on our balcony, every detail
+                felt calm and effortless. The Executive Suite is unmatched.”
+              </p>
+              <div class="guest-meta">
+                <span class="guest-initials" aria-hidden="true">CO</span>
+                <div>
+                  <strong>Chidinma Okafor</strong>
+                  <span>Corporate Guest</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="testimonial-card">
+              <div class="stars" aria-label="5 out of 5 stars">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <p class="testimonial-quote">
+                “The Lodge Club lounge quickly became our favorite evening spot. Warm lighting,
+                attentive staff, and a genuinely refined atmosphere.”
+              </p>
+              <div class="guest-meta">
+                <img
+                  class="guest-photo"
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+                  alt="Portrait of Marcus Bennett"
+                  loading="lazy"
+                />
+                <div>
+                  <strong>Marcus Bennett</strong>
+                  <span>Lodge Club Member</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="testimonial-card">
+              <div class="stars" aria-label="5 out of 5 stars">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <p class="testimonial-quote">
+                “We celebrated our anniversary with the Couple Package. Dinner was extraordinary
+                and housekeeping surprised us with thoughtful touches.”
+              </p>
+              <div class="guest-meta">
+                <span class="guest-initials" aria-hidden="true">AL</span>
+                <div>
+                  <strong>Amara &amp; Liam Vance</strong>
+                  <span>Weekend Escape Guests</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="slider-controls">
+            <button type="button" class="slider-btn" id="prev-slide" aria-label="Previous testimonial">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="slider-dots" id="slider-dots" role="tablist" aria-label="Testimonial slides"></div>
+            <button type="button" class="slider-btn" id="next-slide" aria-label="Next testimonial">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. SPECIAL OFFERS -->
+    <section class="section section-cream" id="offers">
+      <div class="container">
+        <div class="section-header text-center reveal">
+          <p class="eyebrow">Curated Packages</p>
+          <h2 class="section-title">Special Offers</h2>
+          <p class="section-subtitle">
+            Editable placeholder rates and inclusions for seasonal promotions.
+          </p>
+        </div>
+
+        <div class="offers-grid">
+          <article class="offer-card reveal">
+            <span class="offer-tag">Weekend Offer</span>
+            <h3>Friday–Sunday Escape</h3>
+            <p class="offer-price"><span class="editable-price">$490</span> / 2 nights</p>
+            <p>Includes daily breakfast, late checkout, and pool cabana access.</p>
+            <button
+              type="button"
+              class="btn btn-dark btn-sm open-booking-btn"
+              data-booking-item="Weekend Escape Offer"
+            >
+              Book Now
+            </button>
+          </article>
+
+          <article class="offer-card featured reveal">
+            <span class="offer-tag">Accommodation</span>
+            <h3>Extended Stay Privilege</h3>
+            <p class="offer-price"><span class="editable-price">15% Off</span> / 4+ nights</p>
+            <p>Complimentary airport transfer, pressing service, and dining credit.</p>
+            <button
+              type="button"
+              class="btn btn-gold btn-sm open-booking-btn"
+              data-booking-item="Extended Stay Package"
+            >
+              Book Now
+            </button>
+          </article>
+
+          <article class="offer-card reveal">
+            <span class="offer-tag">Couple Package</span>
+            <h3>Romance &amp; Retreat</h3>
+            <p class="offer-price"><span class="editable-price">$620</span> / stay</p>
+            <p>Deluxe room, candlelit tasting menu for two, and welcome amenities.</p>
+            <button
+              type="button"
+              class="btn btn-dark btn-sm open-booking-btn"
+              data-booking-item="Couple Package"
+            >
+              Book Now
+            </button>
+          </article>
+
+          <article class="offer-card reveal">
+            <span class="offer-tag">Event Package</span>
+            <h3>Executive &amp; Gala Suites</h3>
+            <p class="offer-price"><span class="editable-price">From $1,250</span></p>
+            <p>Private hall rental, bespoke catering menu, and dedicated coordinator.</p>
+            <button
+              type="button"
+              class="btn btn-dark btn-sm open-booking-btn"
+              data-booking-item="Event Package"
+            >
+              Book Now
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. CONTACT SECTION -->
+    <section class="section section-white" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-info reveal">
+          <p class="eyebrow">Get In Touch</p>
+          <h2 class="section-title">Contact Us</h2>
+          <p>
+            Reach our reservations desk or concierge for room availability, private dining,
+            or Lodge Club inquiries.
+          </p>
+
+          <ul class="contact-list">
+            <li>
+              <i class="fa-solid fa-location-dot"></i>
+              <div>
+                <strong>Address</strong>
+                <span>32 Shell Location Road, Mgbuoba, Port Harcourt, Rivers State.</span>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-phone"></i>
+              <div>
+                <strong>Telephone</strong>
+                <a href="tel:+2348012169351">08012169351</a><br />
+                <a href="tel:+2348053662734">08053662734</a>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-envelope"></i>
+              <div>
+                <strong>Email</strong>
+                <a href="mailto:babaytavernsuite@gmail.com">babaytavernsuite@gmail.com</a>
+              </div>
+            </li>
+          </ul>
+
+          <div class="contact-buttons">
+            <a
+              href="https://wa.me/2348012169351?text=Hello%20Commany%20Babay%20Tavern%20and%20Suites%2C%20I%20would%20like%20to%20make%20an%20inquiry."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp"
+            >
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp Concierge
+            </a>
+          </div>
+
+          <div class="map-placeholder" role="region" aria-label="Google Maps Location Placeholder">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <strong>Google Maps Embed Placeholder</strong>
+            <span>Replace with your verified Google Maps iframe URL during deployment.</span>
+          </div>
+        </div>
+
+        <div class="contact-form-wrap reveal">
+          <form id="contact-form" class="card-form" novalidate>
+            <h3>Send a Message</h3>
+            <p class="form-note">
+              Frontend validation only — connect a backend endpoint or email API to send live messages.
+            </p>
+
+            <div class="form-group">
+              <label for="contact-name">Full Name</label>
+              <input type="text" id="contact-name" name="name" placeholder="Your full name" required />
+              <span class="error-msg" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="contact-email">Email Address</label>
+              <input type="email" id="contact-email" name="email" placeholder="you@example.com" required />
+              <span class="error-msg" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="contact-subject">Subject</label>
+              <input type="text" id="contact-subject" name="subject" placeholder="Room booking, event, or inquiry" required />
+              <span class="error-msg" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="contact-message">Message</label>
+              <textarea id="contact-message" name="message" rows="4" placeholder="How may we assist you?" required></textarea>
+              <span class="error-msg" aria-live="polite"></span>
+            </div>
+
+            <button type="submit" class="btn btn-gold btn-full">Send Message</button>
+            <div class="form-feedback" id="contact-feedback" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. NEWSLETTER -->
+    <section class="newsletter-band" aria-label="Newsletter Subscription">
+      <div class="container newsletter-inner">
+        <div>
+          <h2>Receive Private Invitations &amp; Seasonal Offers</h2>
+          <p>Subscribe for Lodge Club releases, culinary evenings, and member rates.</p>
+        </div>
+
+        <form id="newsletter-form" class="newsletter-form" novalidate>
+          <label for="newsletter-email" class="sr-only">Email address</label>
+          <input
+            type="email"
+            id="newsletter-email"
+            name="email"
+            placeholder="Enter your email address"
+            required
+          />
+          <button type="submit" class="btn btn-gold">Subscribe</button>
+        </form>
+      </div>
+      <div class="container">
+        <div class="form-feedback newsletter-feedback" id="newsletter-feedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 14. FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="brand">
+          <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-crown"></i></span>
+          <span class="brand-text">
+            <span class="brand-name">The Commany Babay</span>
+            <span class="brand-tagline">Tavern &amp; Suites</span>
+          </span>
+        </a>
+        <p>
+          A refined five-star hotel and private lodge dedicated to timeless architecture,
+          gracious service, and memorable stays.
+        </p>
+        <div class="social-links" aria-label="Social Media">
+          <a href="#top" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#top" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#top" aria-label="X / Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#top" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        </div>
+      </div>
+
+      <div>
+        <h3>Quick Navigation</h3>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#offers">Special Offers</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Rooms &amp; Services</h3>
+        <ul class="footer-links">
+          <li><a href="#rooms">Rooms &amp; Suites</a></li>
+          <li><a href="#lodge-club">Lodge Club</a></li>
+          <li><a href="#restaurant">Restaurant &amp; Dining</a></li>
+          <li><a href="#facilities">Hotel Facilities</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Contact Info</h3>
+        <ul class="footer-links">
+          <li>32 Shell Location Road, Mgbuoba, Port Harcourt, Rivers State.</li>
+          <li><a href="tel:+2348012169351">08012169351</a></li>
+          <li><a href="tel:+2348053662734">08053662734</a></li>
+          <li><a href="mailto:babaytavernsuite@gmail.com">babaytavernsuite@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; <span id="copyright-year">2026</span> The Commany Babay Tavern and Suites. All rights reserved.</p>
+      <div class="legal-links">
+        <button type="button" class="link-btn legal-btn" data-legal="privacy">Privacy Policy</button>
+        <button type="button" class="link-btn legal-btn" data-legal="terms">Terms &amp; Conditions</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Gallery Lightbox">
+    <div class="modal-backdrop" data-close-modal="lightbox-modal"></div>
+    <div class="lightbox-dialog">
+      <button type="button" class="modal-close" data-close-modal="lightbox-modal" aria-label="Close lightbox">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- INFO / ROOM DETAILS / MENU / LEGAL MODAL -->
+  <div class="modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-backdrop" data-close-modal="info-modal"></div>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-close-modal="info-modal" aria-label="Close dialog">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h3 id="info-modal-title">Details</h3>
+      <div id="info-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER ACCOUNT AND DASHBOARD -->
+  <div class="modal" id="customer-modal" role="dialog" aria-modal="true" aria-labelledby="customer-modal-title">
+    <div class="modal-backdrop" data-close-modal="customer-modal"></div>
+    <div class="modal-dialog customer-dialog">
+      <button type="button" class="modal-close" data-close-modal="customer-modal" aria-label="Close account dialog">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h3 id="customer-modal-title">Your Account</h3>
+      <div id="customer-auth-panel">
+        <p class="form-note">Create an account or sign in to book a room and track your reservations.</p>
+        <div class="account-tabs" role="group" aria-label="Account options">
+          <button type="button" class="btn btn-outline-dark btn-sm active" id="show-register-btn">Create Account</button>
+          <button type="button" class="btn btn-outline-dark btn-sm" id="show-login-btn">Sign In</button>
+        </div>
+        <form id="customer-register-form">
+          <div class="form-group">
+            <label for="customer-register-name">Full Name</label>
+            <input id="customer-register-name" type="text" autocomplete="name" required />
+          </div>
+          <div class="form-group">
+            <label for="customer-register-phone">Phone Number</label>
+            <input id="customer-register-phone" type="tel" autocomplete="tel" required />
+          </div>
+          <div class="form-group">
+            <label for="customer-register-email">Email</label>
+            <input id="customer-register-email" type="email" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label for="customer-register-password">Password</label>
+            <input id="customer-register-password" type="password" autocomplete="new-password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-gold btn-full">Create Account</button>
+        </form>
+        <form id="customer-login-form" class="hidden">
+          <div class="form-group">
+            <label for="customer-login-email">Email</label>
+            <input id="customer-login-email" type="email" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label for="customer-login-password">Password</label>
+            <input id="customer-login-password" type="password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-gold btn-full">Sign In</button>
+        </form>
+        <div class="form-feedback" id="customer-auth-feedback" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOM RESERVATION REQUEST -->
+  <div class="modal" id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+    <div class="modal-backdrop" data-close-modal="booking-modal"></div>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-close-modal="booking-modal" aria-label="Close reservation dialog">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h3 id="booking-modal-title">Reserve a Room</h3>
+      <p class="form-note">
+        Submit a room request. The hotel will confirm availability and payment details with you.
+      </p>
+      <form id="booking-form" novalidate>
+        <div class="form-group">
+          <label for="booking-item">Room Type</label>
+          <select id="booking-item" name="item" required>
+            <option value="Standard">Standard — ₦35,000 / night</option>
+            <option value="Super Standard">Super Standard — ₦45,000 / night</option>
+            <option value="Superior">Superior — ₦50,000 / night</option>
+            <option value="Deluxe">Deluxe — ₦55,000 / night</option>
+            <option value="Super Deluxe">Super Deluxe — ₦60,000 / night</option>
+            <option value="Superior Deluxe">Superior Deluxe — ₦70,000 / night</option>
+            <option value="Tavern Mini Suite">Tavern Mini Suite — ₦80,000 / night</option>
+            <option value="Tavern Super Suite">Tavern Super Suite — ₦120,000 / night</option>
+            <option value="Tavern 2 Bed Suite">Tavern 2 Bed Suite — ₦150,000 / night</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="booking-checkin">Check-in</label>
+            <input type="date" id="booking-checkin" name="checkin" required />
+            <span class="error-msg"></span>
+          </div>
+          <div class="form-group">
+            <label for="booking-checkout">Check-out</label>
+            <input type="date" id="booking-checkout" name="checkout" required />
+            <span class="error-msg"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="booking-guests">Guests</label>
+          <select id="booking-guests" name="guests">
+            <option value="1 Guest">1 Guest</option>
+            <option value="2 Guests" selected>2 Guests</option>
+            <option value="3 Guests">3 Guests</option>
+            <option value="4+ Guests">4+ Guests</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="booking-name">Guest Name</label>
+          <input type="text" id="booking-name" name="name" placeholder="Full name" required />
+          <span class="error-msg"></span>
+        </div>
+        <div class="form-group">
+          <label for="booking-email">Email</label>
+          <input type="email" id="booking-email" name="email" placeholder="you@example.com" readonly required />
+          <span class="error-msg"></span>
+        </div>
+        <div class="form-group">
+          <label for="booking-phone">Phone Number</label>
+          <input type="tel" id="booking-phone" name="phone" placeholder="0801 234 5678" required />
+          <span class="error-msg"></span>
+        </div>
+        <p class="booking-total" id="booking-total"></p>
+        <button type="submit" class="btn btn-gold btn-full">Request Reservation</button>
+        <div class="form-feedback" id="booking-feedback" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./script.js" defer></script>
+  <script type="module" src="./customer.js"></script>
+</body>
+</html>

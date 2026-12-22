@@ -845,85 +845,168 @@ body {
 
 #reservation-print-area { display: none; }
 
-/* Print Styles for POS Thermal Printer */
+/* Print Styles — Full A4 + High-Legibility Bold Typography */
 @media print {
   @page {
-    margin: 2mm;
+    size: A4 portrait;
+    margin: 6mm;
   }
+
+  html,
+  body {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFF !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   body * {
     visibility: hidden;
   }
+
   #receipt-modal,
   #receipt-modal * {
     visibility: visible;
   }
-  body.reservations-printing * {
-    visibility: hidden !important;
-  }
-  body.reservations-printing #reservation-print-area,
-  body.reservations-printing #reservation-print-area * {
-    visibility: visible !important;
-  }
-  body.reservations-printing #reservation-print-area {
-    position: absolute;
-    inset: 0;
-    display: block !important;
-    width: 100%;
-    padding: 0;
-    color: #111;
-    background: #FFF;
-    font: 10pt Arial, sans-serif;
-  }
-  .reservation-history-print h1 {
-    margin: 0 0 4px;
-    font-size: 18pt;
-  }
-  .reservation-history-print .print-meta {
-    margin: 0 0 14px;
-    color: #444;
-    font-size: 9pt;
-  }
-  .reservation-history-print table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 8.5pt;
-  }
-  .reservation-history-print th,
-  .reservation-history-print td {
-    padding: 6px 5px;
-    border: 1px solid #999;
-    text-align: left;
-    vertical-align: top;
-  }
-  .reservation-history-print tr { page-break-inside: avoid; }
-  .reservation-history-print thead th {
-    color: #111;
-    background: #EEE;
-  }
-  .reservation-history-print .print-date-row th {
-    background: #E8EBEF;
-    font-weight: 700;
-  }
+
   #receipt-modal {
     position: fixed;
     inset: 0;
+    width: 100%;
+    min-height: 100%;
     background: #FFF;
     padding: 0;
     display: block;
   }
-  .modal-card,
-  .receipt-body {
+
+  #receipt-modal .modal-card,
+  #receipt-modal .receipt-body {
     box-shadow: none;
     border: none;
     background: #FFF;
     padding: 0;
+    width: 100%;
     max-width: none;
     max-height: none;
+    display: block;
   }
-  .pos-receipt {
+
+  #receipt-modal .pos-receipt,
+  #receipt-modal .pos-receipt.paper-58 {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 280mm;
     border: none;
-    margin: 0 auto;
+    margin: 0;
+    padding: 8mm 6mm;
+    color: #000 !important;
+    font-family: "Inter", "Arial Black", "Helvetica Neue", Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 18pt !important;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
   }
+
+  #receipt-modal .pos-receipt * {
+    font-weight: 800 !important;
+    color: #000 !important;
+  }
+
+  #receipt-modal .pos-hr {
+    border-top: 2px solid #000 !important;
+  }
+
+  #receipt-modal .pos-total {
+    font-size: 24pt !important;
+    font-weight: 800 !important;
+  }
+
+  body.reservations-printing * {
+    visibility: hidden !important;
+  }
+
+  body.reservations-printing #reservation-print-area,
+  body.reservations-printing #reservation-print-area * {
+    visibility: visible !important;
+  }
+
+  body.reservations-printing #reservation-print-area {
+    position: static;
+    display: block !important;
+    width: 100% !important;
+    min-height: 280mm;
+    padding: 0;
+    color: #000 !important;
+    background: #FFF;
+    font-family: "Inter", "Arial Black", "Helvetica Neue", Arial, sans-serif !important;
+    font-weight: 700;
+    font-size: 15pt;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reservation-history-print h1,
+  .reservation-history-print.print-font-large h1 {
+    margin: 0 0 6px;
+    font-weight: 800;
+    font-size: 29pt;
+    color: #000;
+  }
+
+  .reservation-history-print .print-meta,
+  .reservation-history-print.print-font-large .print-meta {
+    margin: 0 0 14px;
+    color: #111;
+    font-weight: 700;
+    font-size: 13pt;
+  }
+
+  .reservation-history-print table,
+  .reservation-history-print.print-font-large table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    font-weight: 700;
+    font-size: 13.5pt;
+  }
+
+  .reservation-history-print th,
+  .reservation-history-print td,
+  .reservation-history-print.print-font-large th,
+  .reservation-history-print.print-font-large td {
+    padding: 9px 8px;
+    border: 1.5px solid #000;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    color: #000;
+  }
+
+  .reservation-history-print thead {
+    display: table-header-group;
+  }
+
+  .reservation-history-print tr {
+    page-break-inside: avoid;
+  }
+
+  .reservation-history-print thead th {
+    color: #000;
+    background: #E5E7EB;
+    font-weight: 800;
+  }
+
+  .reservation-history-print .print-date-row th {
+    background: #D1D5DB;
+    color: #000;
+    font-weight: 800;
+  }
+
   .modal-head,
   .receipt-actions,
   .toast {

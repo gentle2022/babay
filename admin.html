@@ -6,10 +6,10 @@
   <title>Babay Tavern and Suites  Admin Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+ <link
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+  rel="stylesheet"
+/>
   <link
     rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
@@ -254,6 +254,21 @@
                   <option value="guest">Guest: A–Z within date</option>
                   <option value="amount-desc">Amount: high to low within date</option>
                   <option value="amount-asc">Amount: low to high within date</option>
+                </select>
+              </label>
+              <label class="reservation-tool">
+                <span>Print paper</span>
+                <select class="mini-select" id="reservation-print-size" aria-label="Choose print paper size">
+                  <option value="auto" selected>Printer setting</option>
+                  <option value="a3">A3 landscape</option>
+                  <option value="a1">A1 landscape</option>
+                </select>
+              </label>
+              <label class="reservation-tool">
+                <span>Print text</span>
+                <select class="mini-select" id="reservation-print-text-size" aria-label="Choose printed text size">
+                  <option value="standard" selected>Standard</option>
+                  <option value="large">Large</option>
                 </select>
               </label>
               <div class="reservation-tool-actions">

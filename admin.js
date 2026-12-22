@@ -1006,12 +1006,14 @@ document.getElementById("print-reservations-btn")?.addEventListener("click", () 
 
   const printArea = document.createElement("section");
   printArea.id = "reservation-print-area";
-  printArea.className = "reservation-history-print";
+  printArea.className = "reservation-history-print print-font-large";
   const filterLabel = document.getElementById("reservation-filter")?.selectedOptions[0]?.textContent || "All Reservations";
   const sortLabel = document.getElementById("reservation-sort")?.selectedOptions[0]?.textContent || "Dates: newest first";
+  const paperLabel = "A4 (forced)";
+  const textSizeLabel = "Large (forced)";
   printArea.innerHTML = `
     <h1>Babay Tavern — Reservation History</h1>
-    <p class="print-meta">Generated ${escapeHtml(new Date().toLocaleString())} · ${escapeHtml(filterLabel)} · ${escapeHtml(sortLabel)} · ${reservationCount} reservation${reservationCount === 1 ? "" : "s"}</p>
+    <p class="print-meta">Generated ${escapeHtml(new Date().toLocaleString())} · ${escapeHtml(filterLabel)} · ${escapeHtml(sortLabel)} · ${escapeHtml(paperLabel)} · ${escapeHtml(textSizeLabel)} text · ${reservationCount} reservation${reservationCount === 1 ? "" : "s"}</p>
     <table>
       <thead><tr>
         <th>Ref</th><th>Guest</th><th>Phone</th><th>Room</th><th>Duration</th>

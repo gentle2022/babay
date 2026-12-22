@@ -256,6 +256,21 @@
                   <option value="amount-asc">Amount: low to high within date</option>
                 </select>
               </label>
+              <label class="reservation-tool">
+                <span>Print paper</span>
+                <select class="mini-select" id="reservation-print-size" aria-label="Choose print paper size">
+                  <option value="auto" selected>Printer setting</option>
+                  <option value="a3">A3 landscape</option>
+                  <option value="a1">A1 landscape</option>
+                </select>
+              </label>
+              <label class="reservation-tool">
+                <span>Print text</span>
+                <select class="mini-select" id="reservation-print-text-size" aria-label="Choose printed text size">
+                  <option value="standard" selected>Standard</option>
+                  <option value="large">Large</option>
+                </select>
+              </label>
               <div class="reservation-tool-actions">
                 <button type="button" class="btn-secondary" id="export-reservations-btn" title="Download a spreadsheet-compatible CSV for Excel">
                   <i class="fa-solid fa-file-excel" aria-hidden="true"></i> Export Excel

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="The Commany Babay Tavern and Suites, located at 32 Shell Location Road, Mgbuoba, Port Harcourt, Rivers State."
+    content="Babay Tavern and Suites, located at 32 Shell Location Road, Mgbuoba, Port Harcourt, Rivers State."
   />
   <meta name="theme-color" content="#17251F" />
-  <title>The Commany Babay Tavern and Suites | Mgbuoba, Port Harcourt</title>
+  <title>Babay Tavern and Suites | Mgbuoba, Port Harcourt</title>
 
   <!-- Google Fonts: Playfair Display & Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,12 +33,12 @@
   <!-- 1. HEADER / NAVIGATION -->
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a href="#home" class="brand" aria-label="The Commany Babay Tavern and Suites Home">
+      <a href="#home" class="brand" aria-label="Babay Tavern and Suites Home">
         <span class="brand-mark" aria-hidden="true">
           <i class="fa-solid fa-crown"></i>
         </span>
         <span class="brand-text">
-          <span class="brand-name">The Commany Babay</span>
+          <span class="brand-name">Babay</span>
           <span class="brand-tagline">Tavern &amp; Suites</span>
         </span>
       </a>
@@ -95,13 +95,14 @@
             </span>
           </div>
           <div class="customer-dashboard-account">
-            <div class="customer-dashboard-identity">
-              <span class="customer-dashboard-avatar" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
+            <button type="button" class="customer-dashboard-identity" id="customer-profile-btn" aria-label="View and edit your profile" aria-haspopup="dialog">
+              <span class="customer-dashboard-avatar" id="customer-dashboard-avatar" aria-hidden="true">G</span>
               <span class="customer-dashboard-identity-copy">
-                <span>Signed in as</span>
-                <strong id="customer-dashboard-email"></strong>
+                <span>My profile</span>
+                <strong id="customer-dashboard-name"></strong>
               </span>
-            </div>
+              <i class="fa-solid fa-chevron-down customer-profile-chevron" aria-hidden="true"></i>
+            </button>
             <button type="button" class="btn btn-outline-dark btn-sm customer-signout-btn" id="customer-signout-btn">
               <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign Out
             </button>
@@ -116,7 +117,8 @@
           </div>
           <div class="customer-dashboard-actions">
             <button type="button" class="btn btn-gold" id="customer-book-room-btn">
-              <i class="fa-solid fa-plus" aria-hidden="true"></i> Reserve a Room
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              <span id="customer-book-room-label">Reserve a Room</span>
             </button>
             <button type="button" class="btn btn-outline-dark" id="customer-dashboard-back">
               <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Website
@@ -172,7 +174,7 @@
         <p class="eyebrow">Five-Star Sanctuary &amp; Private Lodge</p>
         <h1 class="hero-title">Experience Luxury, Comfort &amp; Hospitality</h1>
         <p class="hero-subtitle">
-          Welcome to The Commany Babay Tavern and Suites—where timeless architectural elegance,
+          Welcome to Babay Tavern and Suites—where timeless architectural elegance,
           attentive service, and serene surroundings come together for unforgettable stays.
         </p>
         <div class="hero-actions">
@@ -212,7 +214,7 @@
           <p class="eyebrow">About Commany Babay Tavern</p>
           <h2 class="section-title">A Heritage of Quiet Distinction</h2>
           <p class="lead">
-            Set amidst landscaped gardens, The Commany Babay Tavern and Suites is crafted for
+            Set amidst landscaped gardens, Babay Tavern and Suites is crafted for
             discerning travelers, executives, and families seeking unhurried refinement.
           </p>
           <p>
@@ -690,7 +692,7 @@
     <section class="section section-white" id="why-us">
       <div class="container">
         <div class="section-header text-center reveal">
-          <p class="eyebrow">The Commany Babay Standard</p>
+          <p class="eyebrow">Babay Standard</p>
           <h2 class="section-title">Why Choose Us</h2>
         </div>
 
@@ -1014,7 +1016,7 @@
         <a href="#home" class="brand">
           <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-crown"></i></span>
           <span class="brand-text">
-            <span class="brand-name">The Commany Babay</span>
+            <span class="brand-name">Babay</span>
             <span class="brand-tagline">Tavern &amp; Suites</span>
           </span>
         </a>
@@ -1063,7 +1065,7 @@
     </div>
 
     <div class="container footer-bottom">
-      <p>&copy; <span id="copyright-year">2026</span> The Commany Babay Tavern and Suites. All rights reserved.</p>
+      <p>&copy; <span id="copyright-year">2026</span> Babay Tavern and Suites. All rights reserved.</p>
       <div class="legal-links">
         <button type="button" class="link-btn legal-btn" data-legal="privacy">Privacy Policy</button>
         <button type="button" class="link-btn legal-btn" data-legal="terms">Terms &amp; Conditions</button>
@@ -1141,6 +1143,43 @@
         </form>
         <div class="form-feedback" id="customer-auth-feedback" role="status" aria-live="polite"></div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal" id="customer-profile-modal" role="dialog" aria-modal="true" aria-labelledby="customer-profile-title">
+    <div class="modal-backdrop" data-close-modal="customer-profile-modal"></div>
+    <div class="modal-dialog customer-profile-dialog">
+      <button type="button" class="modal-close" data-close-modal="customer-profile-modal" aria-label="Close profile dialog">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="customer-profile-heading">
+        <span class="customer-profile-avatar" id="customer-profile-avatar" aria-hidden="true">G</span>
+        <div>
+          <p class="eyebrow">Guest profile</p>
+          <h3 id="customer-profile-title">Personal information</h3>
+        </div>
+      </div>
+      <p class="form-note">Keep your contact details up to date for your reservations.</p>
+      <form id="customer-profile-form">
+        <div class="form-group">
+          <label for="customer-profile-name">Full Name</label>
+          <input id="customer-profile-name" type="text" autocomplete="name" required />
+        </div>
+        <div class="form-group">
+          <label for="customer-profile-phone">Phone Number</label>
+          <input id="customer-profile-phone" type="tel" autocomplete="tel" required />
+        </div>
+        <div class="form-group">
+          <label for="customer-profile-email">Email</label>
+          <input id="customer-profile-email" type="email" autocomplete="email" readonly />
+          <small class="form-note">Sign-in email changes require account verification.</small>
+        </div>
+        <div class="form-feedback" id="customer-profile-feedback" role="status" aria-live="polite"></div>
+        <div class="customer-profile-actions">
+          <button type="button" class="btn btn-outline-dark" id="customer-profile-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-gold" id="customer-profile-save-btn">Save Changes</button>
+        </div>
+      </form>
     </div>
   </div>
 

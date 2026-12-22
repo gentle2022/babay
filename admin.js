@@ -14,6 +14,8 @@ import {
   setDoc,
   getDoc,
   getDocs,
+  query,
+  where,
   writeBatch,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -495,7 +497,13 @@ bookingForm?.addEventListener("submit", async (e) => {
   const dateKey = (checkInVal || todayISO()).slice(0, 10);
   const paymentStatus = paymentStatusInput.value;
   const amount = Number(amountInput.value) || 0;
+  const customerEmail = document.getElementById("customer-email").value.trim();
   const amountPaid = paymentStatus === "Unpaid" ? 0 : Number(paymentAmountInput.value) || 0;
+  if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+    showToast("Enter a valid customer email to link this booking to My Book.");
+    document.getElementById("customer-email").focus();
+    return;
+  }
   if (
     (paymentStatus === "Paid" && amountPaid < amount) ||
     (paymentStatus === "Partially Paid" && (amountPaid <= 0 || amountPaid >= amount))
@@ -505,10 +513,36 @@ bookingForm?.addEventListener("submit", async (e) => {
     return;
   }
 
+  let customerId = "";
+  if (customerEmail) {
+    if (auth.currentUser) {
+      try {
+        const customerQuery = query(
+          collection(db, "customers"),
+          where("email", "==", customerEmail)
+        );
+        const customerSnapshot = await getDocs(customerQuery);
+        if (customerSnapshot.empty) {
+          showToast("No customer account matches this email. Ask the customer to create an account first.");
+          document.getElementById("customer-email").focus();
+          return;
+        }
+        customerId = customerSnapshot.docs[0].id;
+      } catch (error) {
+        showToast(`Could not verify the customer account: ${error.message || "Firestore access failed."}`);
+        return;
+      }
+    } else {
+      showToast("Local-only booking: sign in with Firebase to link it to the customer's My Book history.");
+    }
+  }
+
   const booking = {
     ref: generateRef(),
     customerName: document.getElementById("customer-name").value.trim(),
     phoneNumber: document.getElementById("phone-number").value.trim(),
+    ...(customerId ? { customerId } : {}),
+    ...(customerEmail ? { customerEmail } : {}),
     roomType: roomTypeSelect.value,
     roomNumber: roomNum,
     bookingStatus: "Confirmed",
@@ -527,6 +561,7 @@ bookingForm?.addEventListener("submit", async (e) => {
   state.customers.unshift({
     name: booking.customerName,
     phone: booking.phoneNumber,
+    email: booking.customerEmail || "",
     lastRef: booking.ref
   });
 
@@ -748,22 +783,112 @@ function renderDailyPayments() {
   });
 }
 
+function reservationDateKey(booking) {
+  for (const value of [booking.createdAtServer, booking.createdAt, booking.updatedAt]) {
+    if (!value) continue;
+    let date;
+    if (typeof value.toDate === "function") {
+      date = value.toDate();
+    } else if (typeof value.seconds === "number") {
+      date = new Date(value.seconds * 1000);
+    } else if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return value;
+    } else {
+      date = new Date(value);
+    }
+    if (date && !Number.isNaN(date.getTime())) {
+      const pad = (part) => String(part).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+  }
+  const fallbackDate = booking.checkIn || booking.dateKey || "";
+  const match = String(fallbackDate).match(/^\d{4}-\d{2}-\d{2}/);
+  return match ? match[0] : "undated";
+}
+
+function reservationDateHeading(dateKey) {
+  if (dateKey === todayISO()) return "TODAY";
+  if (dateKey === "undated") return "DATE NOT AVAILABLE";
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const monthName = new Date(year, month - 1, 1)
+    .toLocaleString("en-US", { month: "long" })
+    .toUpperCase();
+  return `${day} ${monthName}, ${year}`;
+}
+
+function reservationTimestamp(booking) {
+  for (const value of [booking.createdAtServer, booking.createdAt, booking.updatedAt, booking.checkIn]) {
+    if (!value) continue;
+    let date;
+    if (typeof value.toDate === "function") {
+      date = value.toDate();
+    } else if (typeof value.seconds === "number") {
+      date = new Date(value.seconds * 1000);
+    } else {
+      date = new Date(value);
+    }
+    if (!Number.isNaN(date.getTime())) return date.getTime();
+  }
+  return 0;
+}
+
+function getReservationGroups() {
+  const filter = document.getElementById("reservation-filter")?.value || "all";
+  const sort = document.getElementById("reservation-sort")?.value || "newest";
+  const groups = new Map();
+  state.reservations
+    .filter((booking) => filter === "all" || (booking.paymentStatus || "Unpaid") === filter)
+    .forEach((booking) => {
+      const dateKey = reservationDateKey(booking);
+      if (!groups.has(dateKey)) groups.set(dateKey, []);
+      groups.get(dateKey).push(booking);
+    });
+
+  const dateDirection = sort === "oldest" ? 1 : -1;
+  return Array.from(groups.entries())
+    .map(([dateKey, bookings]) => [
+      dateKey,
+      bookings.sort((first, second) => {
+        let difference = 0;
+        if (sort === "guest") {
+          difference = String(first.customerName || "").localeCompare(String(second.customerName || ""), "en", { sensitivity: "base" });
+        } else if (sort === "amount-desc" || sort === "amount-asc") {
+          difference = Number(first.amount || 0) - Number(second.amount || 0);
+          if (sort === "amount-desc") difference *= -1;
+        } else {
+          difference = (reservationTimestamp(first) - reservationTimestamp(second)) * dateDirection;
+        }
+        return difference || String(first.ref || "").localeCompare(String(second.ref || ""));
+      })
+    ])
+    .sort(([firstDate], [secondDate]) => {
+      if (firstDate === "undated") return 1;
+      if (secondDate === "undated") return -1;
+      return firstDate.localeCompare(secondDate) * dateDirection;
+    });
+}
+
 function renderReservations() {
   const body = document.getElementById("reservations-body");
   if (!body) return;
-  const filter = document.getElementById("reservation-filter")?.value || "all";
+  const groups = getReservationGroups();
+  const reservationCount = groups.reduce((count, [, bookings]) => count + bookings.length, 0);
+  const countLabel = document.getElementById("reservation-result-count");
+  if (countLabel) {
+    countLabel.textContent = `Showing ${reservationCount} reservation${reservationCount === 1 ? "" : "s"} across ${groups.length} date group${groups.length === 1 ? "" : "s"}.`;
+  }
 
-  const customerRequests = state.reservations.filter((r) => {
-    return filter === "all" || (r.paymentStatus || "Unpaid") === filter;
-  });
-
-  if (!customerRequests.length) {
-    body.innerHTML = `<tr><td colspan="9" style="color:var(--muted);text-align:center;">No customer booking requests.</td></tr>`;
+  if (!reservationCount) {
+    body.innerHTML = `<tr><td colspan="9" style="color:var(--muted);text-align:center;">No reservations match this filter.</td></tr>`;
     return;
   }
 
-  body.innerHTML = customerRequests
-    .map((r) => {
+  body.innerHTML = groups
+    .map(([dateKey, bookings]) => `
+      <tr class="reservation-date-heading">
+        <th colspan="9" scope="rowgroup">— ${escapeHtml(reservationDateHeading(dateKey))} —</th>
+      </tr>
+      ${bookings.map((r) => {
       const bookingStatus = r.bookingStatus || (r.roomNumber ? "Confirmed" : "Pending confirmation");
       const bookingPillClass = bookingStatus === "Pending confirmation" ? "partial" : "";
       const paymentStatus = r.paymentStatus || "Unpaid";
@@ -783,8 +908,10 @@ function renderReservations() {
           <td>${escapeHtml(r.roomType || "—")}${roomTag}</td>
           <td>${escapeHtml(r.durationValue || "—")} ${escapeHtml(r.durationUnit || "")}</td>
           <td>
-            <span class="status-pill ${bookingPillClass}">${escapeHtml(bookingStatus)}</span>
-            <span class="status-pill ${paymentPillClass}">${escapeHtml(paymentStatus)}</span>
+            <div class="reservation-status-stack">
+              <span class="status-pill ${bookingPillClass}">${escapeHtml(bookingStatus)}</span>
+              <span class="status-pill ${paymentPillClass}">${escapeHtml(paymentStatus)}</span>
+            </div>
           </td>
           <td class="num">${formatNaira(r.amount)}</td>
           <td>
@@ -792,14 +919,15 @@ function renderReservations() {
               <i class="fa-solid fa-print"></i> Print
             </button>
           </td>
-          <td style="display:flex;gap:6px;">
+          <td class="reservation-actions">
             ${bookingStatus === "Pending confirmation"
               ? `<button type="button" class="receipt-link-btn" data-confirm-ref="${escapeHtml(r.ref)}">Confirm</button>`
               : `<button type="button" class="receipt-link-btn" data-edit-ref="${escapeHtml(r.ref)}">Edit</button>`}
           </td>
         </tr>
       `;
-    })
+      }).join("")}
+    `)
     .join("");
 
   body.querySelectorAll("[data-receipt-ref]").forEach((btn) => {
@@ -809,6 +937,123 @@ function renderReservations() {
     });
   });
 }
+
+function reservationCsvCell(value) {
+  let text = value == null ? "" : String(value);
+  if (/^\s*[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function reservationPaidAmount(booking) {
+  return Number(booking.amountPaid ?? (booking.paymentStatus === "Paid" ? booking.amount : 0)) || 0;
+}
+
+document.getElementById("export-reservations-btn")?.addEventListener("click", () => {
+  const groups = getReservationGroups();
+  if (!groups.length) {
+    showToast("There are no reservations to export.");
+    return;
+  }
+  const headers = [
+    "Date", "Reference", "Guest", "Phone", "Room Type", "Room Number",
+    "Duration", "Booking Status", "Payment Status", "Total Amount (NGN)",
+    "Amount Paid (NGN)", "Balance (NGN)", "Check-in", "Check-out"
+  ];
+  const rows = [headers, ...groups.flatMap(([dateKey, bookings]) => bookings.map((booking) => {
+    const paid = reservationPaidAmount(booking);
+    const bookingStatus = booking.bookingStatus || (booking.roomNumber ? "Confirmed" : "Pending confirmation");
+    return [
+      dateKey === "undated" ? "Date not available" : dateKey,
+      booking.ref || "",
+      booking.customerName || "Blank",
+      booking.phoneNumber || "",
+      booking.roomType || "",
+      booking.roomNumber || "",
+      `${booking.durationValue || ""} ${booking.durationUnit || ""}`.trim(),
+      bookingStatus,
+      booking.paymentStatus || "Unpaid",
+      Number(booking.amount || 0),
+      paid,
+      Math.max(0, Number(booking.amount || 0) - paid),
+      booking.checkIn || "",
+      booking.checkOut || ""
+    ];
+  }))];
+  const csv = `\uFEFF${rows.map((row) => row.map(reservationCsvCell).join(",")).join("\r\n")}`;
+  try {
+    const file = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `babay-reservation-history-${todayISO()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Exported ${rows.length - 1} reservation${rows.length === 2 ? "" : "s"} for Excel.`);
+  } catch (error) {
+    showToast(`Unable to export reservation history: ${error.message || "Download failed."}`);
+  }
+});
+
+document.getElementById("print-reservations-btn")?.addEventListener("click", () => {
+  const groups = getReservationGroups();
+  const reservationCount = groups.reduce((count, [, bookings]) => count + bookings.length, 0);
+  if (!reservationCount) {
+    showToast("There are no reservations to print.");
+    return;
+  }
+
+  const printArea = document.createElement("section");
+  printArea.id = "reservation-print-area";
+  printArea.className = "reservation-history-print";
+  const filterLabel = document.getElementById("reservation-filter")?.selectedOptions[0]?.textContent || "All Reservations";
+  const sortLabel = document.getElementById("reservation-sort")?.selectedOptions[0]?.textContent || "Dates: newest first";
+  printArea.innerHTML = `
+    <h1>Babay Tavern — Reservation History</h1>
+    <p class="print-meta">Generated ${escapeHtml(new Date().toLocaleString())} · ${escapeHtml(filterLabel)} · ${escapeHtml(sortLabel)} · ${reservationCount} reservation${reservationCount === 1 ? "" : "s"}</p>
+    <table>
+      <thead><tr>
+        <th>Ref</th><th>Guest</th><th>Phone</th><th>Room</th><th>Duration</th>
+        <th>Booking / Payment</th><th>Total</th><th>Paid</th><th>Balance</th>
+      </tr></thead>
+      <tbody>
+        ${groups.map(([dateKey, bookings]) => `
+          <tr class="print-date-row"><th colspan="9">${escapeHtml(reservationDateHeading(dateKey))}</th></tr>
+          ${bookings.map((booking) => {
+            const bookingStatus = booking.bookingStatus || (booking.roomNumber ? "Confirmed" : "Pending confirmation");
+            const paymentStatus = booking.paymentStatus || "Unpaid";
+            const paid = reservationPaidAmount(booking);
+            return `<tr>
+              <td>${escapeHtml(booking.ref || "—")}</td>
+              <td>${escapeHtml(booking.customerName || "Blank")}</td>
+              <td>${escapeHtml(booking.phoneNumber || "—")}</td>
+              <td>${escapeHtml(booking.roomType || "—")}${booking.roomNumber ? ` · #${escapeHtml(booking.roomNumber)}` : ""}</td>
+              <td>${escapeHtml(booking.durationValue || "—")} ${escapeHtml(booking.durationUnit || "")}</td>
+              <td>${escapeHtml(bookingStatus)} / ${escapeHtml(paymentStatus)}</td>
+              <td>${escapeHtml(formatNaira(booking.amount))}</td>
+              <td>${escapeHtml(formatNaira(paid))}</td>
+              <td>${escapeHtml(formatNaira(Math.max(0, Number(booking.amount || 0) - paid)))}</td>
+            </tr>`;
+          }).join("")}
+        `).join("")}
+      </tbody>
+    </table>`;
+  document.body.appendChild(printArea);
+  document.body.classList.add("reservations-printing");
+  const cleanup = () => {
+    document.body.classList.remove("reservations-printing");
+    printArea.remove();
+  };
+  window.addEventListener("afterprint", cleanup, { once: true });
+  try {
+    window.print();
+  } catch (error) {
+    window.removeEventListener("afterprint", cleanup);
+    cleanup();
+    showToast(`Unable to print reservation history: ${error.message || "Print failed."}`);
+  }
+});
 
 document.getElementById("reservations-body")?.addEventListener("click", (event) => {
   const confirmBtn = event.target.closest("[data-confirm-ref]");
@@ -1028,6 +1273,7 @@ function renderAll() {
 document.getElementById("payment-date-filter")?.addEventListener("change", renderDailyPayments);
 document.getElementById("payment-method-filter")?.addEventListener("change", renderDailyPayments);
 document.getElementById("reservation-filter")?.addEventListener("change", renderReservations);
+document.getElementById("reservation-sort")?.addEventListener("change", renderReservations);
 
 document.getElementById("global-search")?.addEventListener("input", (e) => {
   const q = e.target.value.trim().toLowerCase();

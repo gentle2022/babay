@@ -46,17 +46,22 @@ const ROOM_RATES = {
 };
 
 const accountModal = document.getElementById("customer-modal");
+const profileModal = document.getElementById("customer-profile-modal");
 const authPanel = document.getElementById("customer-auth-panel");
 const dashboard = document.getElementById("customer-dashboard");
 const authFeedback = document.getElementById("customer-auth-feedback");
 const dashboardFeedback = document.getElementById("customer-dashboard-feedback");
+const profileFeedback = document.getElementById("customer-profile-feedback");
 const bookingModal = document.getElementById("booking-modal");
 const bookingForm = document.getElementById("booking-form");
+const profileForm = document.getElementById("customer-profile-form");
 const bookingItem = document.getElementById("booking-item");
 const bookingFeedback = document.getElementById("booking-feedback");
 let currentUser = null;
 let customerProfile = null;
+let customerProfileRevision = 0;
 let requestedRoom = "";
+let customerOrders = [];
 let roomRatesError = "";
 let roomRatesReady;
 
@@ -125,16 +130,66 @@ roomRatesReady = loadRoomRates().catch((error) => {
 
 function setAccountView(isSignedIn) {
   authPanel.classList.toggle("hidden", isSignedIn);
-  document.getElementById("customer-account-label").textContent = isSignedIn ? "My Dashboard" : "Sign In";
+  document.getElementById("customer-account-label").textContent = isSignedIn ? "My Book" : "Sign In";
   if (!isSignedIn) {
     hideCustomerDashboard();
   }
+}
+
+function customerInitials(name) {
+  const initials = String(name || "Guest")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+  return initials || "G";
+}
+
+function updateCustomerIdentity(user, profile = customerProfile) {
+  const name = profile?.uid === user.uid && profile.name
+    ? profile.name
+    : user.displayName || user.email?.split("@")[0] || "Guest";
+  document.getElementById("customer-dashboard-name").textContent = name;
+  document.getElementById("customer-dashboard-avatar").textContent = customerInitials(name);
+  document.getElementById("customer-profile-avatar").textContent = customerInitials(name);
+  document.getElementById("customer-welcome").textContent = `Welcome, ${name}. Your room reservations are listed below.`;
 }
 
 function showCustomerDashboard() {
   dashboard.classList.remove("hidden");
   document.body.classList.add("customer-dashboard-open");
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateDashboardBookingLabel() {
+  const label = document.getElementById("customer-book-room-label");
+  if (label) {
+    label.textContent = requestedRoom
+      ? `Continue with ${roomTypeForItem(requestedRoom)}`
+      : "Reserve a Room";
+  }
+}
+
+function openCustomerDashboardForUser(user) {
+  setAccountView(true);
+  updateCustomerIdentity(user);
+  showCustomerDashboard();
+  void refreshCustomerDashboard(user);
+}
+
+function openCustomerProfile() {
+  if (!currentUser) return;
+  const profile = customerProfile?.uid === currentUser.uid ? customerProfile : {};
+  document.getElementById("customer-profile-name").value =
+    profile.name || currentUser.displayName || currentUser.email?.split("@")[0] || "";
+  document.getElementById("customer-profile-phone").value = profile.phone || "";
+  document.getElementById("customer-profile-email").value = currentUser.email || "";
+  document.getElementById("customer-profile-avatar").textContent =
+    customerInitials(document.getElementById("customer-profile-name").value);
+  profileFeedback.textContent = "";
+  openModal(profileModal);
 }
 
 function hideCustomerDashboard() {
@@ -181,6 +236,7 @@ function showInquiryContact(item) {
 async function openBooking(item) {
   if (!currentUser) {
     requestedRoom = item || "Standard";
+    updateDashboardBookingLabel();
     showAuthFeedback("Please sign in or create an account to reserve a room.");
     openModal(accountModal);
     return;
@@ -207,6 +263,18 @@ async function openBooking(item) {
   openModal(bookingModal);
 }
 
+function requestRoomFromWebsite(item) {
+  requestedRoom = item || "Standard";
+  updateDashboardBookingLabel();
+  if (!currentUser) {
+    setAccountView(false);
+    showAuthFeedback("Create an account or sign in to continue with your room reservation.");
+    openModal(accountModal);
+    return;
+  }
+  openCustomerDashboardForUser(currentUser);
+}
+
 function updateBookingTotal() {
   const checkin = document.getElementById("booking-checkin").value;
   const checkout = document.getElementById("booking-checkout").value;
@@ -217,87 +285,199 @@ function updateBookingTotal() {
   document.getElementById("booking-total").textContent = `Estimated total: ${formatNaira(amount)} for ${days} night${days === 1 ? "" : "s"}. No payment is taken online.`;
 }
 
+function renderCustomerOrders(rows) {
+  const orders = document.getElementById("customer-orders");
+  customerOrders = rows;
+  updateOrderSummary(rows);
+  if (!rows.length) {
+    orders.innerHTML = '<div class="customer-empty-state"><i class="fa-solid fa-bed" aria-hidden="true"></i><strong>No reservations yet</strong><p>Your room bookings will appear here once you make a reservation.</p></div>';
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  rows.forEach((booking, index) => {
+    const item = document.createElement("button");
+    const status = booking.bookingStatus || (booking.roomNumber ? "Confirmed" : "Pending confirmation");
+    item.type = "button";
+    item.className = "customer-order-list-item";
+    item.dataset.orderIndex = String(index);
+    item.setAttribute("aria-haspopup", "dialog");
+    item.setAttribute("aria-label", `View reservation ${booking.ref || index + 1}`);
+
+    const main = document.createElement("span");
+    main.className = "customer-order-list-main";
+    const reference = document.createElement("strong");
+    reference.className = "customer-order-reference";
+    reference.textContent = booking.ref || "Room reservation";
+    const meta = document.createElement("span");
+    meta.className = "customer-order-meta";
+    meta.textContent = [booking.roomType, booking.checkIn && booking.checkOut
+      ? `${booking.checkIn} to ${booking.checkOut}`
+      : "Dates pending"].filter(Boolean).join(" · ");
+    main.append(reference, meta);
+
+    const summary = document.createElement("span");
+    summary.className = "customer-order-list-summary";
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "customer-order-status";
+    statusBadge.classList.add(status === "Confirmed" ? "is-confirmed" : status === "Pending confirmation" ? "is-pending" : "is-other");
+    statusBadge.textContent = status;
+    const amount = document.createElement("strong");
+    amount.className = "customer-order-amount";
+    amount.textContent = formatNaira(booking.amount);
+    const chevron = document.createElement("i");
+    chevron.className = "fa-solid fa-chevron-right customer-order-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    summary.append(statusBadge, amount, chevron);
+    item.append(main, summary);
+    fragment.append(item);
+  });
+  orders.replaceChildren(fragment);
+}
+
+function showCustomerOrderDetails(booking) {
+  const modal = document.getElementById("info-modal");
+  const title = document.getElementById("info-modal-title");
+  const body = document.getElementById("info-modal-body");
+  const status = booking.bookingStatus || (booking.roomNumber ? "Confirmed" : "Pending confirmation");
+  const details = [
+    ["Reference", booking.ref],
+    ["Room type", booking.roomType],
+    ["Room assignment", booking.roomNumber ? `Room ${booking.roomNumber}` : "Awaiting confirmation"],
+    ["Check-in", booking.checkIn],
+    ["Check-out", booking.checkOut],
+    ["Guests", booking.guests],
+    ["Booking status", status],
+    ["Payment status", booking.paymentStatus || "Unpaid"],
+    ["Payment method", booking.paymentMethod || "Awaiting confirmation"],
+    ["Estimated total", formatNaira(booking.amount)],
+    ["Amount paid", formatNaira(booking.amountPaid)]
+  ];
+  title.textContent = `Reservation ${booking.ref || ""}`.trim();
+  body.replaceChildren();
+  const grid = document.createElement("div");
+  grid.className = "customer-order-detail-grid";
+  details.forEach(([label, value]) => {
+    const field = document.createElement("div");
+    field.className = "customer-order-detail";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const content = document.createElement("strong");
+    content.textContent = value || "—";
+    field.append(name, content);
+    grid.append(field);
+  });
+  body.append(grid);
+  openModal(modal);
+}
+
+function customerOrdersCacheKey(uid) {
+  return `babay_customer_orders_v1:${uid}`;
+}
+
+function clearCustomerOrdersCache(uid) {
+  try {
+    sessionStorage.removeItem(customerOrdersCacheKey(uid));
+  } catch (error) {
+    dashboardFeedback.textContent = error.message || "Unable to clear saved reservations.";
+  }
+}
+
 async function loadCustomerOrders(user) {
   const orders = document.getElementById("customer-orders");
-  orders.innerHTML = '<div class="customer-empty-state" role="status"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><strong>Loading your reservations</strong><p>Please wait while we retrieve your booking details.</p></div>';
+  let cachedRows = null;
+  let cacheReadMessage = "";
+  try {
+    const cached = sessionStorage.getItem(customerOrdersCacheKey(user.uid));
+    if (cached !== null) {
+      const parsed = JSON.parse(cached);
+      if (!Array.isArray(parsed)) throw new Error("Saved reservation data is invalid.");
+      cachedRows = parsed;
+      renderCustomerOrders(cachedRows);
+    }
+  } catch (error) {
+    cacheReadMessage = error.message || "Unable to read saved reservations.";
+    dashboardFeedback.textContent = cacheReadMessage;
+  }
+
+  if (cachedRows === null) {
+    orders.innerHTML = '<div class="customer-empty-state" role="status"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><strong>Loading your reservations</strong><p>Please wait while we retrieve your booking details.</p></div>';
+  }
+
   try {
     const ordersQuery = query(collection(db, "bookings"), where("customerId", "==", user.uid));
     const snapshot = await getDocs(ordersQuery);
-    const rows = snapshot.docs
-      .map((bookingDoc) => bookingDoc.data())
-      .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-    updateOrderSummary(rows);
-
-    if (!rows.length) {
-      orders.innerHTML = '<div class="customer-empty-state"><i class="fa-solid fa-bed" aria-hidden="true"></i><strong>No reservations yet</strong><p>Your room bookings will appear here once you make a reservation.</p></div>';
-      return;
-    }
-
-    rows.forEach((booking) => {
-      const card = document.createElement("article");
-      card.className = "customer-order";
-      const details = [
-        ["Reference", booking.ref],
-        ["Room Type", booking.roomType],
-        ["Room Assignment", booking.roomNumber ? `Room ${booking.roomNumber}` : "Awaiting confirmation"],
-        ["Dates", `${booking.checkIn} to ${booking.checkOut}`],
-        ["Guests", booking.guests || "—"],
-        ["Estimated total", formatNaira(booking.amount)],
-        ["Payment", booking.paymentStatus || "Unpaid"],
-        ["Status", booking.bookingStatus || "Pending confirmation"]
-      ];
-      details.forEach(([label, value]) => {
-        const row = document.createElement("p");
-        row.className = "customer-order-row";
-        const title = document.createElement("strong");
-        title.className = "customer-order-label";
-        const text = document.createElement("span");
-        text.className = "customer-order-value";
-        title.textContent = label;
-        text.textContent = value || "—";
-        row.append(title, text);
-        card.appendChild(row);
-      });
-      orders.appendChild(card);
+    if (currentUser?.uid !== user.uid) return;
+    const uniqueBookings = new Map();
+    snapshot.docs.forEach((bookingDoc) => {
+      const booking = bookingDoc.data();
+      uniqueBookings.set(booking.ref || bookingDoc.id, booking);
     });
+    const rows = Array.from(uniqueBookings.values())
+      .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+    renderCustomerOrders(rows);
+    try {
+      sessionStorage.setItem(customerOrdersCacheKey(user.uid), JSON.stringify(rows));
+    } catch (error) {
+      dashboardFeedback.textContent = error.message || "Reservations loaded, but the session cache could not be saved.";
+    }
+    if (cacheReadMessage && dashboardFeedback.textContent === cacheReadMessage) {
+      dashboardFeedback.textContent = "";
+    }
   } catch (error) {
-    updateOrderSummary([]);
-    orders.innerHTML = '<div class="customer-empty-state customer-empty-state-error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><strong>Unable to load your reservations</strong><p>Please check your connection and try again.</p></div>';
-    dashboardFeedback.textContent = error.message || "Unable to load your orders.";
+    if (currentUser?.uid !== user.uid) return;
+    if (cachedRows === null) {
+      updateOrderSummary([]);
+      orders.innerHTML = '<div class="customer-empty-state customer-empty-state-error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><strong>Unable to load your reservations</strong><p>Please check your connection and try again.</p></div>';
+    }
+    dashboardFeedback.textContent = `${cachedRows !== null ? "Showing saved reservations. " : ""}${error.message || "Unable to load your orders."}`;
   }
 }
 
 async function setCustomerProfile(user, profile) {
-  customerProfile = {
-    name: profile.name || user.displayName || user.email.split("@")[0],
+  const updatedProfile = {
+    uid: user.uid,
+    name: profile.name?.trim() || user.displayName || user.email?.split("@")[0] || "Guest",
     phone: profile.phone || "",
     email: user.email
   };
   await setDoc(doc(db, "customers", user.uid), {
-    ...customerProfile,
+    ...updatedProfile,
     uid: user.uid,
     updatedAt: serverTimestamp()
   }, { merge: true });
-  document.getElementById("customer-welcome").textContent = `Welcome, ${customerProfile.name}. Your room reservations are listed below.`;
+  if (currentUser?.uid === user.uid) {
+    customerProfile = updatedProfile;
+    customerProfileRevision += 1;
+    updateCustomerIdentity(user, updatedProfile);
+  }
+  return updatedProfile;
 }
 
 async function refreshCustomerDashboard(user) {
   dashboardFeedback.textContent = "";
+  const profileRevisionAtStart = customerProfileRevision;
+  const existingProfile = customerProfile?.uid === user.uid ? customerProfile : null;
+  updateCustomerIdentity(user, existingProfile);
+  const ordersRequest = loadCustomerOrders(user);
   try {
     const profileDoc = await getDoc(doc(db, "customers", user.uid));
+    if (currentUser?.uid !== user.uid) return;
+    if (customerProfileRevision !== profileRevisionAtStart) return;
     const storedProfile = profileDoc.exists() ? profileDoc.data() : {};
     customerProfile = {
-      name: storedProfile.name || user.displayName || user.email.split("@")[0],
-      phone: storedProfile.phone || "",
+      uid: user.uid,
+      name: storedProfile.name || existingProfile?.name || user.displayName || user.email?.split("@")[0] || "Guest",
+      phone: storedProfile.phone || existingProfile?.phone || "",
       email: user.email
     };
-    document.getElementById("customer-welcome").textContent = `Welcome, ${customerProfile.name}. Your room reservations are listed below.`;
-    document.getElementById("customer-dashboard-email").textContent = user.email || "";
-    await loadCustomerOrders(user);
+    updateCustomerIdentity(user, customerProfile);
   } catch (error) {
-    dashboardFeedback.textContent = error.message || "Unable to load your account.";
-    document.getElementById("customer-orders").innerHTML = '<p class="form-note">Unable to load your account. Please try again.</p>';
+    if (currentUser?.uid === user.uid) {
+      dashboardFeedback.textContent = error.message || "Unable to load your account.";
+    }
   }
+  await ordersRequest;
 }
 
 function makeBookingRef() {
@@ -307,16 +487,46 @@ function makeBookingRef() {
   return `BT-${datePart}-${randomPart}`;
 }
 
-document.getElementById("customer-account-btn").addEventListener("click", async () => {
+document.getElementById("customer-account-btn").addEventListener("click", () => {
   if (currentUser) {
-    setAccountView(true);
-    showCustomerDashboard();
-    await refreshCustomerDashboard(currentUser);
+    openCustomerDashboardForUser(currentUser);
     return;
   }
   setAccountView(false);
   showAuthFeedback("");
   openModal(accountModal);
+});
+
+document.getElementById("customer-profile-btn").addEventListener("click", openCustomerProfile);
+
+document.getElementById("customer-profile-cancel-btn").addEventListener("click", () => {
+  closeModal(profileModal);
+});
+
+profileForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!currentUser) {
+    profileFeedback.textContent = "Sign in again before updating your profile.";
+    return;
+  }
+  const name = document.getElementById("customer-profile-name").value.trim();
+  const phone = document.getElementById("customer-profile-phone").value.trim();
+  const saveButton = document.getElementById("customer-profile-save-btn");
+  if (!name || !phone) {
+    profileFeedback.textContent = "Enter your name and phone number to continue.";
+    return;
+  }
+  saveButton.disabled = true;
+  profileFeedback.textContent = "Saving your profile…";
+  try {
+    await setCustomerProfile(currentUser, { name, phone });
+    dashboardFeedback.textContent = "Your profile has been updated.";
+    closeModal(profileModal);
+  } catch (error) {
+    profileFeedback.textContent = error.message || "Unable to save your profile. Please try again.";
+  } finally {
+    saveButton.disabled = false;
+  }
 });
 
 document.getElementById("customer-dashboard-back").addEventListener("click", () => {
@@ -326,6 +536,13 @@ document.getElementById("customer-dashboard-back").addEventListener("click", () 
 
 document.getElementById("customer-refresh-orders-btn").addEventListener("click", async () => {
   if (currentUser) await refreshCustomerDashboard(currentUser);
+});
+
+document.getElementById("customer-orders").addEventListener("click", (event) => {
+  const item = event.target.closest(".customer-order-list-item");
+  if (!item) return;
+  const booking = customerOrders[Number(item.dataset.orderIndex)];
+  if (booking) showCustomerOrderDetails(booking);
 });
 
 document.querySelector(".brand").addEventListener("click", () => {
@@ -357,20 +574,16 @@ document.getElementById("customer-register-form").addEventListener("submit", asy
   showAuthFeedback("Creating your account…");
   try {
     const credential = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(credential.user, { displayName: name });
-    await setCustomerProfile(credential.user, { name, phone });
     currentUser = credential.user;
-    setAccountView(true);
-    await refreshCustomerDashboard(credential.user);
-    if (requestedRoom) {
-      const item = requestedRoom;
-      requestedRoom = "";
-      closeModal(accountModal);
-      openBooking(item);
-    } else {
-      closeModal(accountModal);
-      showCustomerDashboard();
-    }
+    customerProfile = { uid: credential.user.uid, name, phone, email: credential.user.email };
+    closeModal(accountModal);
+    openCustomerDashboardForUser(credential.user);
+    void updateProfile(credential.user, { displayName: name }).catch((error) => {
+      dashboardFeedback.textContent = error.message || "Your account was created, but the profile name could not be updated.";
+    });
+    void setCustomerProfile(credential.user, { name, phone }).catch((error) => {
+      dashboardFeedback.textContent = error.message || "Your account was created, but the profile could not be saved.";
+    });
   } catch (error) {
     showAuthFeedback(formatAuthError(error));
   }
@@ -384,30 +597,27 @@ document.getElementById("customer-login-form").addEventListener("submit", async 
   try {
     const credential = await signInWithEmailAndPassword(auth, email, password);
     currentUser = credential.user;
-    setAccountView(true);
-    await refreshCustomerDashboard(credential.user);
-    if (requestedRoom) {
-      const item = requestedRoom;
-      requestedRoom = "";
-      closeModal(accountModal);
-      openBooking(item);
-    } else {
-      closeModal(accountModal);
-      showCustomerDashboard();
-    }
+    closeModal(accountModal);
+    openCustomerDashboardForUser(credential.user);
   } catch (error) {
     showAuthFeedback(formatAuthError(error));
   }
 });
 
 document.getElementById("customer-book-room-btn").addEventListener("click", () => {
-  openBooking("Standard");
+  const item = requestedRoom || "Standard";
+  requestedRoom = "";
+  updateDashboardBookingLabel();
+  openBooking(item);
 });
 
 document.getElementById("customer-signout-btn").addEventListener("click", async () => {
   try {
+    if (currentUser) clearCustomerOrdersCache(currentUser.uid);
     await signOut(auth);
     setAccountView(false);
+    requestedRoom = "";
+    updateDashboardBookingLabel();
     openModal(accountModal);
     showAuthFeedback("You have signed out.");
   } catch (error) {
@@ -425,7 +635,7 @@ window.addEventListener("customer:booking-request", (event) => {
     "Executive Suite",
     "Presidential Suite"
   ]);
-  if (roomBookingItems.has(item) || ROOM_RATES[item]) openBooking(item);
+  if (roomBookingItems.has(item) || ROOM_RATES[item]) requestRoomFromWebsite(item);
   else showInquiryContact(item);
 });
 
@@ -519,11 +729,21 @@ bookingForm.addEventListener("submit", async (event) => {
   }
 });
 
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, (user) => {
+  const previousUser = currentUser;
   currentUser = user;
+  if (previousUser?.uid !== user?.uid) {
+    customerProfile = null;
+    customerProfileRevision += 1;
+  }
+  if (previousUser && previousUser.uid !== user?.uid) {
+    clearCustomerOrdersCache(previousUser.uid);
+    customerOrders = [];
+    document.getElementById("customer-orders").replaceChildren();
+    updateOrderSummary([]);
+  }
   if (user) {
     setAccountView(true);
-    await refreshCustomerDashboard(user);
   } else {
     customerProfile = null;
     setAccountView(false);

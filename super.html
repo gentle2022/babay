@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Babay Tavern and Suites — Admin Dashboard</title>
+  <title>Babay Tavern and Suites  Admin Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -33,12 +33,12 @@
 
       <form id="login-form">
         <div class="form-group" style="margin-bottom: 12px;">
-          <label for="login-email">Staff Email</label>
-          <input type="email" id="login-email" required placeholder="reception@babaytavern.com" value="reception@babaytavern.com" />
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" required placeholder="Email" autocomplete="username" />
         </div>
         <div class="form-group" style="margin-bottom: 16px;">
           <label for="login-password">Password</label>
-          <input type="password" id="login-password" required placeholder="Enter password" value="Babay@2026" />
+          <input type="password" id="login-password" required placeholder="Password" autocomplete="current-password" />
         </div>
         <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
           <i class="fa-solid fa-right-to-bracket"></i> Sign In
@@ -235,13 +235,37 @@
           <article class="card panel">
             <div class="panel-head">
               <h2>Reservations — Customer Bookings</h2>
-              <select class="mini-select" id="reservation-filter" aria-label="Reservation status filter">
-                <option value="all" selected>Pending Requests</option>
-                <option value="Unpaid">Unpaid</option>
-                <option value="Partially Paid">Partially Paid</option>
-                <option value="Paid">Paid</option>
-              </select>
             </div>
+            <div class="reservation-tools">
+              <label class="reservation-tool">
+                <span>Payment status</span>
+                <select class="mini-select" id="reservation-filter" aria-label="Filter reservations by payment status">
+                  <option value="all" selected>All Reservations</option>
+                  <option value="Unpaid">Unpaid</option>
+                  <option value="Partially Paid">Partially Paid</option>
+                  <option value="Paid">Paid</option>
+                </select>
+              </label>
+              <label class="reservation-tool">
+                <span>Sort dates / rows</span>
+                <select class="mini-select" id="reservation-sort" aria-label="Sort date groups or rows within each date">
+                  <option value="newest" selected>Dates: newest first</option>
+                  <option value="oldest">Dates: oldest first</option>
+                  <option value="guest">Guest: A–Z within date</option>
+                  <option value="amount-desc">Amount: high to low within date</option>
+                  <option value="amount-asc">Amount: low to high within date</option>
+                </select>
+              </label>
+              <div class="reservation-tool-actions">
+                <button type="button" class="btn-secondary" id="export-reservations-btn" title="Download a spreadsheet-compatible CSV for Excel">
+                  <i class="fa-solid fa-file-excel" aria-hidden="true"></i> Export Excel
+                </button>
+                <button type="button" class="btn-ghost" id="print-reservations-btn">
+                  <i class="fa-solid fa-print" aria-hidden="true"></i> Print History
+                </button>
+              </div>
+            </div>
+            <p class="reservation-result-count" id="reservation-result-count" aria-live="polite"></p>
 
             <div class="table-scroll">
               <table class="data-table">
@@ -405,6 +429,12 @@
           <div class="form-group">
             <label for="phone-number">Phone Number *</label>
             <input type="tel" id="phone-number" required placeholder="0801 234 5678" />
+          </div>
+
+          <div class="form-group">
+            <label for="customer-email">Customer Email (My Book)</label>
+            <input type="email" id="customer-email" placeholder="Customer account email" autocomplete="email" />
+            <small class="form-hint">Enter the customer's exact account email to show this booking in My Book.</small>
           </div>
 
           <div class="form-group">
